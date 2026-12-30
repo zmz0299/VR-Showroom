@@ -19,7 +19,11 @@
 <main>
   <section class="field">
     <div class="camera">
-      <div id="feed"></div>
+      <div id="feed">
+        <button id="keyboardToggle" class="video-hotspot" type="button" hidden aria-expanded="false">
+          <strong>PEC-H3A</strong><span>点击打开虚拟键盘</span>
+        </button>
+      </div>
       <div class="cameraBar">
         <span id="stamp">实验室主摄像头</span>
         <div class="focus" aria-label="摄像头画面局部放大">
@@ -43,6 +47,7 @@
     </article>
   </section>
   <section class="stage" aria-label="PEC-H3A 虚拟面板">
+    <button id="keyboardClose" class="keyboard-close" type="button" aria-label="关闭虚拟键盘">×</button>
     <article class="tester">
       <div class="guard"></div>
       <div class="model"><b>PEC-H3A</b><span>三相电能表现场校验仪</span></div>

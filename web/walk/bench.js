@@ -22,6 +22,25 @@ const sourceLabels={waiting:'等待读数',stale:'采样已过期',offline:'标�
 let paused=false,clockOffset=0
 let instrument
 const feature=()=>$('feature').value
+const stage=root.querySelector('.stage')
+const keyboardToggle=$('keyboardToggle')
+const keyboardClose=$('keyboardClose')
+let keyboardOpen=false
+function setKeyboard(open){
+  keyboardOpen=Boolean(open&&remote)
+  stage?.classList.toggle('keyboard-open',keyboardOpen)
+  keyboardToggle.hidden=!remote||keyboardOpen
+  keyboardToggle.setAttribute('aria-expanded',String(keyboardOpen))
+  $('feed').classList.toggle('keyboard-active',keyboardOpen)
+}
+keyboardToggle.onclick=event=>{event.stopPropagation();setKeyboard(true)}
+keyboardClose.onclick=event=>{event.stopPropagation();setKeyboard(false)}
+root.querySelector('#feed').addEventListener('click',event=>{
+  if(!remote||keyboardOpen||event.target.closest('button'))return
+  setKeyboard(true)
+})
+const keyboardEscape=event=>{if(event.key==='Escape'&&keyboardOpen)setKeyboard(false)}
+document.addEventListener('keydown',keyboardEscape)
 const featureName=()=>$('feature').selectedOptions[0].text
 const actions={pulse:'开始校验',walk:'开始走字',line:'检查接线',day:'计算日误差',realtime:'连续采样',time:'设置时钟',info:'读取设备信息'}
 
@@ -478,6 +497,7 @@ return {
   setRemote(enabled){
     if(remote===enabled)return
     remote=enabled
+    setKeyboard(false)
     root.host?.toggleAttribute('remote',remote)
     if(trial){stopTrial();result=null}
     clearPolling()
@@ -497,6 +517,8 @@ return {
     stopTrial()
     unload()
     root.host?.removeAttribute('remote')
+    setKeyboard(false)
+    document.removeEventListener('keydown',keyboardEscape)
   }
 }
 }
