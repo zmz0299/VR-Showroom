@@ -1,0 +1,81 @@
+{
+  "v1": {
+    "source": "69ca9e34933e5672ca9d831fc20ac4d5.mp4",
+    "sha256": "89052aa2a45127b82a731d449849e0f3f6c2a711271e8ee903540a8056234124",
+    "codec": "hevc",
+    "width": 720,
+    "height": 1280,
+    "fps": 29.991334488734836,
+    "duration": 115.4,
+    "container_seconds": 115.4,
+    "declared": 3461,
+    "bitrate": 1143317,
+    "focus": [
+      101.72,
+      406.29,
+      998.48
+    ],
+    "mean": [
+      103.79,
+      117.04,
+      146.95
+    ],
+    "bright": [
+      0.0,
+      0.0,
+      0.0002
+    ],
+    "dark": [
+      0.0,
+      0.0002,
+      0.0038
+    ],
+    "min_focus": 93.4467,
+    "counts": {
+      "lower_rank": 3075,
+      "keep": 224,
+      "duplicate": 5,
+      "soft": 157
+    },
+    "decoded": 3461
+  },
+  "v2": {
+    "source": "94a5d4d7042c8366a5f36ebfab18ee13.mp4",
+    "sha256": "1f65cf7fa1f9208098c5e80f6591ef154301152a9012ac47d6f6954deb74ea7f",
+    "codec": "hevc",
+    "width": 720,
+    "height": 1280,
+    "fps": 29.997589190512738,
+    "duration": 20.601655555555556,
+    "container_seconds": 20.665102,
+    "declared": 618,
+    "bitrate": 810655,
+    "focus": [
+      80.0755,
+      208.86,
+      442.01399999999995
+    ],
+    "mean": [
+      100.1605,
+      110.91,
+      122.9715
+    ],
+    "bright": [
+      0.0,
+      0.0,
+      0.0003
+    ],
+    "dark": [
+      0.0,
+      0.003,
+      0.015514999999999998
+    ],
+    "min_focus": 48.037800000000004,
+    "counts": {
+      "lower_rank": 571,
+      "keep": 42,
+      "soft": 5
+    },
+    "decoded": 618
+  }
+}

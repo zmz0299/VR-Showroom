@@ -1,0 +1,141 @@
+--- a/frontend/src/Showroom.vue
++++ b/frontend/src/Showroom.vue
+@@ -46,20 +46,50 @@
+ const lease=computed(()=>lab.state.leases.find((l:any)=>l.lab_id===labId&&l.expires_at>now.value/1000))
+ const ownsLease=computed(()=>!!mine.value&&lease.value?.session_id===mine.value&&
+   lease.value?.operator_id===lab.user?.id&&operator.value)
++const measuredOutput=computed(()=>{
++  const reading=source.value?.actual_output
++  const fresh=reading?.complete===true&&Math.abs(now.value/1000-reading.sampled_at)<5
++  const values=fresh?[...(reading.voltage||[]),...(reading.current||[])]:[]
++  const valid=values.length===6&&values.every(v=>v!=null&&String(v).trim()&&Number.isFinite(Number(v)))
++  return valid?values.some(v=>Number(v)!==0):null
++})
+ const sourceGuard=computed(()=>{
+   const src=source.value
+   if(!ownsLease.value||!src?.guard_deadline||src.simulation!==false)return ''
+   const remaining=Math.ceil(src.guard_deadline-now.value/1000)
+   if(!sourceReady.value||remaining<=0)return '标准源状态待核实'
+-  const reading=src.actual_output
+-  const fresh=reading?.complete===true&&Math.abs(now.value/1000-reading.sampled_at)<5
+-  const values=fresh?[...(reading.voltage||[]),...(reading.current||[])]:[]
+-  const valid=values.length===6&&values.every(v=>v!=null&&String(v).trim()&&Number.isFinite(Number(v)))
+-  if(valid&&values.every(v=>Number(v)===0))return ''
+-  return (valid?'源有输出':'源待核实')+' · 保护倒计时 '+remaining+' 秒'
++  if(measuredOutput.value===false)return ''
++  return (measuredOutput.value?'源有输出':'源待核实')+' · 保护倒计时 '+remaining+' 秒'
+ })
+ const canSend=computed(()=>!!(visible.value&&available.value&&ownsLease.value&&!closing&&!pending.value))
+ const sourceSession=computed(()=>visible.value&&ownsLease.value&&!closing&&!pending.value&&sourceReady.value?mine.value:'')
++const attending=ref(false)
++const attendance=computed(()=>{
++  const prompt=source.value?.attendance
++  if(!sourceSession.value||!canSend.value||!prompt||!['walk','day'].includes(prompt.test)||
++     !(prompt.idle_until>now.value/1000)||!(source.value.guard_deadline>now.value/1000)||!measuredOutput.value)return null
++  return prompt
++})
++async function confirmAttendance(event:MouseEvent){
++  if(!event.isTrusted||attending.value||!attendance.value)return
++  const {test,idle_until}=attendance.value
++  const session_id=mine.value
++  attending.value=true
++  try{
++    try{
++      await ElMessageBox.confirm('请确认你正在值守，现场允许继续输出。确认后重新计算空闲保护时间，不会重新升源或下发试验参数。',
++        test==='walk'?'走字试验值守':'日计时试验值守',
++        {type:'warning',confirmButtonText:'我在值守，继续试验',cancelButtonText:'取消',closeOnClickModal:false})
++    }catch{return}
++    if(session_id!==mine.value||attendance.value?.idle_until!==idle_until||attendance.value.test!==test)
++      throw Error('状态已变化，请核对现场输出。')
++    const reply=await api('/laboratories/'+labId+'/attend','POST',{session_id,source_id:source.value.id,test,idle_until})
++    if(reply?.confirmed!==true)throw Error('未收到现场确认，请核对输出。')
++    notice.value=''
++  }catch(e){
++    if(session_id===mine.value)notice.value=e instanceof Error?e.message:'未确认值守，请核对现场输出。'
++  }finally{attending.value=false}
++}
+ // The lease is for LAB-001. Each instrument still has its own command guard.
+ const canAcquire=computed(()=>available.value||sourceReady.value)
+ const stateLabel=computed(()=>{
+@@ -175,10 +205,10 @@
+   lastSnapshot.value=0
+ }
+ function visibility(){visible.value=!document.hidden}
+-function leave(){
++async function leave(){
+   closing=true
+   visible.value=false
+-  void release()
++  await release()
+   if(!pending.value)lab.logout()
+ }
+ function pane(){
+@@ -294,14 +324,14 @@
+   replaceValue=digit==='清零'
+   editing.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+-function receive(event:MessageEvent){
++async function receive(event:MessageEvent){
+   if(event.origin!==props.origin||event.source!==window.parent||typeof event.data!=='string')return
+   if(!closing&&event.data.startsWith('showroom:view:')){
+     keyPress(event.data.slice('showroom:view:'.length))
+     return
+   }
+   if(event.data!=='showroom:close')return
+-  leave()
++  await leave()
+   // If the lease request is in flight, allow its response to trigger release
+   // before the parent removes this frame.
+   if(!pending.value)window.parent.postMessage('lab:closed',props.origin)
+@@ -335,6 +365,7 @@
+         <small :class="{good:canAcquire}" role="status">{{ stateLabel }}</small>
+         <small v-if="sourceGuard" class="source-guard" title="切换功能保留控制权。自动续租不会重置空闲保护。">{{ sourceGuard }}</small>
+       </div>
++      <button v-if="attendance" class="attend" :disabled="attending" @click="confirmAttendance">{{ attending?'等待确认…':'确认值守' }}</button>
+       <button v-if="screen!=='source'" @click="keyPress('source')">标准源</button>
+       <button v-else class="primary" :disabled="sourceBusy||pending" @click="choose(0)">前往脉冲误差</button>
+       <button v-if="ownsLease" :disabled="sourceBusy" @click="release">释放控制权</button>
+@@ -448,6 +479,7 @@
+ .console header div{margin-right:auto}
+ .console header button{padding:6px 10px;font-size:13px}
+ .console .source-guard{color:var(--warm);font-variant-numeric:tabular-nums}
++.console header .attend{background:#ffcf72;color:#17232c;font-weight:bold}
+ .good{color:var(--accent)}
+ .console .device-summary-strip{font-size:12px;background:none;border:none;padding:0;gap:6px 14px;color:var(--muted)}
+ .console .device-summary-strip b{font:500 12px "Segoe UI",sans-serif;color:var(--text)}
+--- a/frontend/src/CalibratorPanel.vue
++++ b/frontend/src/CalibratorPanel.vue
+@@ -397,6 +397,9 @@
+     }
+     const finalCmd = TERMINAL.has(submitted.status) ? submitted : await waitCommandResult(submitted.id)
+     if (finalCmd.status !== 'COMPLETED') {
++      if (finalCmd.error?.includes('任务执行中 (0x01)') && /^gdw_(walk_word|day_error)_(set|read)$/.test(action)) {
++        throw new Error('校验仪仍有任务执行中 (0x01)，请核对仪器当前任务，等待完成后读取对应结果，勿重复下发。')
++      }
+       throw new Error(finalCmd.error || `指令未完成 (${finalCmd.status})`)
+     }
+     lastCommandAt.value = new Date().toLocaleTimeString()
+@@ -489,7 +492,10 @@
+ 
+ async function sendWalkWordSet() {
+   const res = await runGdwAction('gdw_walk_word_set', { ...walkWordParams })
+-  if (res) walkWordAck.value = res
++  if (res) {
++    walkWordAck.value = res
++    walkWordResult.value = null
++  }
+ }
+ 
+ async function readWalkWordResult() {
+@@ -502,7 +508,10 @@
+ 
+ async function sendDayErrorSet() {
+   const res = await runGdwAction('gdw_day_error_set', { ...dayErrorParams })
+-  if (res) dayErrorAck.value = res
++  if (res) {
++    dayErrorAck.value = res
++    dayErrorResult.value = null
++  }
+ }
+ 
+ async function readDayErrorResult() {

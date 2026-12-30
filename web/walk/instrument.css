@@ -1,0 +1,160 @@
+/* Only loaded inside the showroom shadow root. */
+:host main,:host([remote]) main{
+  display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);
+  min-height:0;height:clamp(590px,calc(97dvh - 184px),860px);gap:16px
+}
+aside{display:none}
+:host .field,:host([remote]) .field{
+  display:grid;grid-template-rows:minmax(0,1.08fr) minmax(0,1fr);height:auto;min-height:0;gap:19px
+}
+:host .stage,:host([remote]) .stage{display:block;min-height:0;padding:12px 16px 20px}
+:host .tester,:host([remote]) .tester{
+  width:100%;height:100%;max-width:none;max-height:none;
+  grid-template-rows:auto minmax(0,1fr) auto;gap:13px;padding:43px 4.5% 51px;
+  background:linear-gradient(100deg,#213046,#435978 9%,#374c6b 36%,#2b3e5a 91%,#16273f)
+}
+.model{padding:0 6%}
+.guard{pointer-events:none}
+.guard:before,.guard:after{width:6%;height:25px}
+.model span{color:#e0eaf5}
+:host .monitor{padding:14px 19px;gap:9px;overflow:hidden;min-height:0}
+.monitor .screenLine b{font-size:16px;letter-spacing:.05em}
+.unitBadge,.plotKeys{display:flex;align-items:center;gap:10px}
+.tester .plotKeys button{padding:4px 10px;border:1px solid #315663;color:var(--a);background:#152f3d;box-shadow:none}
+.signal{min-height:18px;font-size:12px}
+.taskGrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:9px;flex:1;min-height:0}
+.tester .taskGrid button{
+  position:relative;display:flex;align-items:center;gap:13px;text-align:left;padding:6px 5%;
+  border:1px solid #2b485b;border-radius:8px;background:linear-gradient(120deg,#193246,#102535);
+  box-shadow:inset 0 1px #ffffff08;color:#edf7ff;font-size:clamp(14px,1.1vw,18px)
+}
+.tester .taskGrid button[aria-pressed=true]{
+  background:linear-gradient(105deg,#175458,#11353e);border-color:#63decf;color:var(--a)
+}
+.taskGrid svg{stroke:var(--a);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;width:clamp(21px,1.75vw,30px)}
+.taskGrid small{display:block;font-size:12px;font-weight:400;color:#b4c9d8;margin-top:4px}
+.taskGrid em{font:600 13px Consolas,monospace;color:#829eaf;margin-left:auto}
+.taskGrid button[aria-pressed=true] em{color:var(--a)}
+.keyDeck{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.numberPad,.keyControls{display:grid;gap:8px}
+.numberPad{grid-template-columns:repeat(7,1fr)}
+.tester .numberPad button{
+  padding:6px 2px;color:#f5f9ff;background:linear-gradient(#536a89,#293e59);font-size:14px
+}
+.tester .numberPad button{font:700 17px Consolas,"Microsoft YaHei",sans-serif}
+.tester .numberPad button:nth-child(7n){font:600 12px "Microsoft YaHei",sans-serif;color:#ffdcac}
+.tester button:enabled:active{transform:translateY(2px);box-shadow:inset 0 2px 6px #0007}
+.tester .hardkeys{gap:8px;margin:0}
+.tester .hardkeys button{padding:8px 2px;border-radius:8px}
+.keyControls small{display:inline-block;margin:0 5px 0 0}
+.softkeys button{padding:8px 1px}
+.tester .softkeys button[aria-pressed=true]{color:#aaf6e6;border-color:var(--a)}
+:host([remote]) #sim{display:none}
+:host([remote]) .monitor{padding:0;border-width:6px}
+:host([remote]) .monitor>:not(slot){display:none!important}
+:host([remote]) header:after{content:'现场 DF6373  ·  三相标准源';color:#ffda78}
+:host([remote]) #sourceKey{background:#173d40;border-color:#4fa99e;color:var(--a)}
+:host([remote]) .model span{color:#ffe397}
+:host([remote]) #notice{display:none}
+:host .statusLine{display:flex;justify-content:space-between;gap:12px;width:100%}
+:host #notice{margin:0}
+.rackKeys .vents{width:15%}
+.rackKeys button{padding:6px 10px}
+.tester #meterForm{flex:1;overflow:auto;min-height:0;align-content:center;align-content:safe center;gap:16px;padding:5px 5%}
+#meterForm .fields{gap:16px}
+#meterForm label{color:var(--soft);font-size:14px}
+#meterForm h2 span,#sourceForm h2{display:none}
+#meterForm h2{font-size:16px;color:var(--soft)}
+#meterForm #feature{font-size:16px}
+#meterForm input,#meterForm select{padding:9px 12px}
+#meterForm .line select{min-width:48%}
+#meterForm .primary{background:var(--a);color:#082a2a;box-shadow:none;font-size:14px}
+#meterForm .inline input{width:48%}
+#sourceForm{overflow:auto;min-height:0;gap:7px;padding:2px}
+#sourceForm .fields{grid-template-columns:repeat(4,1fr);gap:8px}
+#sourceForm .fields label{font-size:12px;gap:3px}
+#sourceForm input,#sourceForm select,#sourceForm button{padding:5px 6px;min-height:0;font-size:13px}
+#sourceForm .primary{background:var(--a);color:#072a29}
+#sourceForm input.editing,#meterForm input.editing{border-color:#fcd273;color:#ffe4a2;background:#323430}
+#display .widePlot{flex:1;max-height:300px;min-height:0}
+#display .reading svg{max-height:126px}
+#display .report{gap:8px}
+@media(max-height:830px) and (min-width:1001px){
+  :host main,:host([remote]) main{height:clamp(552px,calc(97dvh - 160px),665px)}
+  :host .stage,:host([remote]) .stage{padding:6px 9px 13px}
+  :host .tester,:host([remote]) .tester{gap:8px;padding:37px 4% 43px}
+  .guard{height:28px}.guard:before,.guard:after{height:23px;top:16px}
+  :host .monitor{padding:8px 12px;gap:5px}
+  .taskGrid{gap:6px}.taskGrid small{margin-top:2px}
+  .softkeys button,.tester .hardkeys button{padding:6px 1px}
+  .tester #meterForm{gap:8px}
+  #meterForm input,#meterForm select{padding:5px 9px}
+  :host .field,:host([remote]) .field{grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:13px}
+  #sourceForm{gap:4px}
+  #sourceForm .fields label{gap:2px}
+  #sourceForm input,#sourceForm select,#sourceForm button{padding:3px 4px;line-height:1.25}
+  #display .reading svg{max-height:80px}
+}
+@media(max-width:1250px){
+  .keyDeck{gap:9px}.numberPad,.keyControls,.softkeys{gap:5px}
+  .keyControls small,.taskGrid em,.vents{display:none}
+  .rackKeys{justify-content:space-evenly}
+  .taskGrid small{font-size:11px}
+  .tester .taskGrid button{gap:8px}
+}
+@media(max-width:1000px){
+  :host main,:host([remote]) main{height:auto;display:flex;flex-direction:column}
+  :host .stage,:host([remote]) .stage{height:670px;padding:6px 4px 14px}
+  :host .field,:host([remote]) .field{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:288px;gap:12px}
+  :host([remote]) .stage{order:-1}
+  .statusLine{flex-wrap:wrap}
+}
+@media(max-width:740px){
+  :host .field,:host([remote]) .field{display:flex;gap:12px}
+  :host .rack{min-height:0;height:290px}
+  :host .tester,:host([remote]) .tester{padding:41px 3% 46px;gap:10px}
+  :host .stage,:host([remote]) .stage{height:690px}
+  :host .monitor{padding:8px;gap:6px}
+  .model{padding:0 6%}.model span{font-size:10px}
+  .model b{font-size:14px}
+  .keyDeck{grid-template-columns:1fr}
+  .taskGrid small,.taskGrid svg,.signal #progressText,.unitBadge #dataTag{display:none}
+  .taskGrid em{display:inline;font-size:11px;margin-left:0}
+  .tester .taskGrid button{justify-content:center;font-size:14px}
+  #meterForm .fields{gap:7px}
+  #meterForm input,#meterForm select{padding:6px}
+  .tester #meterForm{padding:2px;gap:10px}
+  #sourceForm .fields{grid-template-columns:1fr 1fr}
+  #sourceForm{gap:4px}
+  #sourceForm input,#sourceForm select,#sourceForm button{padding:2px 4px}
+  .rackKeys button{padding:6px}
+}
+:host .monitor.pulseView{padding:8px 10px;gap:5px}
+.pulseView .screenLine{padding:0 0 4px}
+.pulseView #meterForm{flex:none;display:flex;align-items:end;gap:10px;padding:0 0 2px;overflow:visible}
+.pulseView #meterForm h2,.pulseView #meterForm .line{display:none}
+.pulseView #meterForm .fields{display:contents}
+.pulseView #meterForm label{flex:1;min-width:0;display:grid;gap:2px;font-size:12px;color:white;white-space:nowrap}
+.pulseView #meterForm input{width:100%;padding:4px 7px;min-height:0;height:28px;border:1px solid #a7cdff;border-radius:2px;background:#12213a;font:600 16px Consolas,monospace}
+.pulseView #meterForm #start{padding:3px 10px;min-height:28px;background:#b7e2ff;color:#002758;font-size:13px;border-radius:3px}
+.pulseView .signal{min-height:0}
+.pulseView .track{background:#103764}
+.pulseView .plotKeys button{background:#0d3f88;color:#fff;border-color:#7cbfff}
+@media(max-height:810px) and (min-width:1001px){
+  :host .monitor.pulseView{padding:5px 8px;gap:3px}
+  .pulseView #display{grid-template-rows:minmax(75px,1fr) auto auto;gap:3px}
+  .pulseView .pulseSum{padding:2px 4px}
+  .pulseView .errMean{font-size:12px}.pulseView .errMean b{font-size:16px}
+  .pulseView .pulseGrid td,.pulseView .pulseGrid th{padding:2px;font-size:13px}
+  .pulseView .errList{font-size:12px}
+  .pulseView .errMain strong{font-size:23px}
+}
+@media(max-width:740px){
+  .pulseView #meterForm{display:grid;grid-template-columns:1fr 1fr;gap:4px 7px}
+  .pulseView #meterForm #start{display:none}
+  .pulseView .screenLine b{font-size:12px}
+  .pulseView #meterForm label{font-size:11px}
+  .pulseView #meterForm input{font-size:14px;height:24px}
+  .pulseView #display{grid-template-rows:minmax(76px,1fr) auto auto;gap:3px}
+  .pulseView .pulseSum{padding:2px 4px}
+}

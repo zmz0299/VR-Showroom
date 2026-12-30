@@ -1,0 +1,20 @@
+[Unit]
+Description=KHPEC LAN showroom and read-only camera
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=ZhuMuZhou
+WorkingDirectory=/home/ZhuMuZhou/vr-showroom-lan
+Environment=PYTHONPATH=/home/ZhuMuZhou/vr-showroom-lan/lib
+ExecStart=/usr/bin/python3 -sB /home/ZhuMuZhou/vr-showroom-lan/lan-server.py --live
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+UMask=0077
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

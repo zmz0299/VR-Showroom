@@ -1,0 +1,46 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>产品展厅 · VR 导览</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c171c;color:white;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+#view,main{position:fixed;inset:0;overflow:hidden}
+#view{touch-action:none;cursor:grab;filter:brightness(1.12) contrast(1.03) saturate(1.04)}#view:active{cursor:grabbing}
+main{pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,3vw,46px);background:linear-gradient(#02121aaa,transparent 24%,transparent 70%,#03121bc9)}
+header,footer,nav{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;align-items:start}
+h1{margin:3px 0 0;font-size:clamp(21px,2vw,32px);font-weight:550;letter-spacing:1.5px}
+small{letter-spacing:2px;font-size:11px;font-weight:500}
+button,nav,.exposure{backdrop-filter:blur(15px);background:#102028cc;border:1px solid #ffffff38;border-radius:28px;color:white;pointer-events:auto}
+button{cursor:pointer;font-size:15px;min-width:44px;height:44px;padding:0 15px}
+button:hover{background:#255158}
+nav{padding:5px;gap:5px}nav button{border:0;background:none;font-size:22px}
+input{accent-color:#a0ebd7;cursor:pointer}
+.path-nav{width:min(48vw,530px)}
+.path-nav input{flex:1;min-width:120px}
+.quick-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.exposure{display:flex;align-items:center;gap:7px;padding:0 12px;height:44px;color:#e2ebf1}
+.exposure input{width:110px}
+.exposure output{width:42px;text-align:right;font-variant-numeric:tabular-nums}
+#play.active{background:#3a7770;border-color:#a0ebd7}
+footer{justify-content:center;flex-wrap:wrap;gap:8px}
+#hint{text-align:center;color:#e2ebf1;font-size:13px;margin:12px 0 0;text-shadow:0 1px 4px #000}
+#status{align-self:center;position:absolute;top:47%;max-width:90%;text-align:center;background:#0b1e2eee;padding:12px 20px;border-radius:15px}
+#count{min-width:47px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px}
+@media(max-width:620px){nav{width:100%;justify-content:space-between}.path-nav{width:100%}.exposure{order:4;width:100%;justify-content:center}.exposure input{flex:1;max-width:220px}#hint{font-size:12px}button{font-size:14px}}
+</style>
+<div id="view"></div>
+<main>
+<header><div><small>3DGS · 局部重建预览</small><h1>产品展厅</h1></div><button id="full">全屏</button></header>
+<div id="status" role="status">正在加载实景…</div>
+<div><footer>
+<nav class="path-nav"><button id="prev" aria-label="向左移动">‹</button><input type="range" min="0" value="0" id="path" aria-label="沿实拍路线移动"><span id="count"></span><button id="next" aria-label="向右移动">›</button></nav>
+<div class="quick-controls"><button id="play" aria-pressed="false">▶ 导览</button><label class="exposure"><span>亮度</span><input id="exposure" type="range" min="0.85" max="1.55" step="0.05" value="1.12" aria-label="调整亮度"><output id="exposureValue">112%</output></label><button id="minus" aria-label="缩小">−</button><button id="home">复位</button><button id="plus" aria-label="放大">＋</button></div>
+</footer><p id="hint">拖动环视 · 滑杆或左右键移动 · 空格播放 · 滚轮或双指缩放</p></div>
+</main>
+<script type="importmap">{"imports":{"three":"/three.module.js"}}</script>
+<script type="module" src="/tour.js"></script>
+</html>

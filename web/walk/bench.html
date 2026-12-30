@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三相电能校验台 · PEC-H3A</title>
+  <link rel="stylesheet" href="bench.css">
+</head>
+<body>
+<header>
+  <div class="identity">
+    <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="#78efda"/><path d="M6 23h6l5-13 8 24 6-16 2 5h5" stroke="#102431" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>
+    <div><h1>三相电能校验台</h1><small>标准源 &nbsp; / &nbsp; PEC-H3A 现场校验仪</small></div>
+  </div>
+  <span id="sim">虚拟操作</span>
+  <button id="saveParams" title="模拟参数自动保存在本机浏览器，也可点击立即保存">保存参数</button>
+  <button id="reset" title="恢复默认模拟参数">↺ &nbsp;恢复默认</button>
+</header>
+<main>
+  <section class="field">
+    <div class="camera">
+      <div id="feed"></div>
+      <div class="cameraBar">
+        <span id="stamp">实验室主摄像头</span>
+        <div class="focus" aria-label="摄像头画面局部放大">
+          <button data-view="all" aria-pressed="true">全景</button><button data-view="source">标准源</button><button data-view="meter">校验仪</button>
+        </div>
+      </div>
+    </div>
+    <article class="rack" aria-label="三相标准源">
+      <i class="bolt"></i><i class="bolt"></i><i class="bolt"></i><i class="bolt"></i>
+      <div class="rackName"><b>三相标准源</b><span id="sLight" class="lamp">模拟输出</span></div>
+      <div class="lcd sourceScreen">
+        <div class="screenLine"><b id="sPage">实际输出</b><span id="sTime"></span></div>
+        <div id="sourceBody"></div>
+        <div class="sourceFoot"><span id="sLabel">三相总有功</span><strong id="power">—</strong></div>
+      </div>
+      <div class="rackKeys">
+        <span class="vents"></span>
+        <button id="sTable" aria-pressed="true">电参量</button><button id="sPlot">功率图</button>
+        <button id="powerKey">待机</button>
+      </div>
+    </article>
+  </section>
+  <section class="stage" aria-label="PEC-H3A 虚拟面板">
+    <article class="tester">
+      <div class="guard"></div>
+      <div class="model"><b>PEC-H3A</b><span>三相电能表现场校验仪</span></div>
+      <div class="lcd monitor">
+        <div class="screenLine"><b id="pageName">误差校验</b><span id="dataTag">模拟</span></div>
+        <div id="display"></div>
+        <div class="signal"><span id="signalText">等待校验</span><span id="progressText"></span></div>
+        <div class="track"><i id="progress"></i></div>
+      </div>
+      <div class="softkeys">
+        <button data-page="error"><small>F1</small>结果</button>
+        <button data-page="vector"><small>F2</small>相量</button>
+        <button data-page="wave"><small>F3</small>波形</button>
+        <button data-page="history"><small>F4</small>记录</button>
+      </div>
+      <div class="hardkeys">
+        <button id="back" aria-label="上一页">◀</button>
+        <button id="ok">开始校验</button>
+        <button id="next" aria-label="下一页">▶</button>
+      </div>
+      <div class="guard bottom"></div>
+    </article>
+  </section>
+  <aside>
+    <div id="simulation">
+      <form id="sourceForm">
+        <h2><span>01</span>标准源参数</h2>
+        <div class="presets"><button type="button" data-preset="normal">额定负载</button><button type="button" data-preset="low">轻载</button><button type="button" data-preset="lag">感性负载</button></div>
+        <div class="fields">
+          <label>相电压 (V)<input id="volts" type="number" min="0" max="300" step="any" required value="220"></label>
+          <label>相电流 (A)<input id="amps" type="number" min="0" max="100" step="any" required value="5"></label>
+          <label>频率 (Hz)<input id="hz" type="number" min="45" max="65" step="any" required value="50"></label>
+          <label>功率因数<input id="pf" type="number" min="0" max="1" step="any" required value="1"></label>
+        </div>
+        <div class="line"><span>三相四线 · 正相序</span><select id="load" aria-label="负载类型"><option value="1">感性 · 滞后</option><option value="-1">容性 · 超前</option></select></div>
+        <button id="apply" class="primary">应用到虚拟源</button>
+      </form>
+      <form id="meterForm">
+        <h2><span>02</span>H3A
+          <select id="feature" aria-label="校验功能">
+            <option value="pulse">脉冲误差</option>
+            <option value="realtime">实时误差</option>
+            <option value="line">接线检查</option>
+            <option value="walk">走字试验</option>
+            <option value="day">日计时</option>
+            <option value="time">校验仪校时</option>
+            <option value="info">设备信息</option>
+          </select>
+        </h2>
+        <div class="fields" data-for="pulse">
+          <label>常数 (imp/kWh)<input id="constant" type="number" min="1" max="999999" required value="6400"></label>
+          <label>校验圈数<input id="circles" type="number" min="1" max="9999" required value="20"></label>
+          <label>采样组数<input id="groups" type="number" min="1" max="10" required value="1"></label>
+        </div>
+        <label class="inline" data-for="realtime" hidden>采样间隔 (秒)<input id="interval" type="number" min="1" max="60" required value="1"></label>
+        <label class="line" data-for="line" hidden>模拟接线<select id="wiring"><option value="abc">ABC 正常</option><option value="acb">B、C 相互换</option><option value="reverse">A 相电流反接</option></select></label>
+        <div class="fields" data-for="walk" hidden>
+          <label>起始示值 (kWh)<input id="initial" type="number" min="0" max="999999" step="any" required value="100"></label>
+          <label>目标电量 (kWh)<input id="energy" type="number" min="0.001" max="1000" step="any" required value="0.1"></label>
+        </div>
+        <div class="fields" data-for="day" hidden>
+          <label>标准频率 (Hz)<input id="refHz" type="number" min="0.001" max="100000" step="any" required value="1"></label>
+          <label>模拟频率 (Hz)<input id="testHz" type="number" min="0.001" max="100000" step="any" required value="1.000001"></label>
+        </div>
+        <label class="inline" data-for="time" hidden>相对电脑时间 (秒)<input id="offset" type="number" min="-86400" max="86400" required value="0"></label>
+        <p data-for="info" hidden>一次读取设备信息、设备状态和故障自检结果。</p>
+        <label class="inline" data-for="pulse walk realtime">模拟表计偏差 (%)<input id="bias" type="number" min="-10" max="10" step="any" required value="-0.14"></label>
+        <div class="line" data-for="pulse walk"><span>预计采样时间</span><b id="duration">—</b></div>
+        <button id="start" class="primary">开始模拟校验</button>
+      </form>
+    </div>
+    <div id="notice" role="status"></div>
+  </aside>
+</main>
+<footer><span id="explain">虚拟操作仅用于演示，不会改变现场仪器输出。</span><span>三相四线 &nbsp; / &nbsp; ABC</span></footer>
+<script type="module" src="bench.js"></script>
+</body>
+</html>

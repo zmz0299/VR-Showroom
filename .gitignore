@@ -1,0 +1,16 @@
+materials/
+.venv/
+*.log
+__pycache__/
+runs/
+.cache/
+.python/
+/uv
+inputs.sha256
+node_modules/
+dist/
+source.local.json
+reports/*.log
+
+*.tar.gz
+agent-restart*.log

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>科荟电器 · 3D 实验室展厅</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<main id="view"></main>
+<section id="intro">
+  <div class="heading"><span class="logo">KHPEC</span><span>科荟电器</span></div>
+  <div class="welcome">
+    <div class="eyebrow"><i></i> LABORATORY TOUR &nbsp; / &nbsp; 01</div>
+    <h1>实验室展厅</h1>
+    <p>走进电能计量实验室，近距离查看现场演示台。</p>
+    <button class="primary" id="enter" disabled><span id="progress">加载展厅中…</span><span aria-hidden="true">→</span></button>
+    <div id="error" role="alert"></div>
+  </div>
+  <div class="introFoot"><span>3D 漫游预览 · 基于展厅空间草图</span><span>入口实拍</span></div>
+</section>
+<section id="hud" hidden>
+  <header>
+    <div class="plate identity"><span class="logo">KHPEC</span><span>实验室展厅</span><small>草图预览</small></div>
+    <button class="plate" id="home" title="快捷键 R"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>回到入口</button>
+  </header>
+  <div id="aim" aria-hidden="true">
+    <svg viewBox="0 0 28 32"><path d="M8.5 16V4a2.4 2.4 0 0 1 4.8 0v8-2a2.3 2.3 0 0 1 4.6 0v3-1.5a2.3 2.3 0 0 1 4.6 0V15v-1a2.1 2.1 0 0 1 4.2 0v5.4c0 4.5-2.4 6.4-2.9 10.1H10c-.3-2.4-1.6-3.7-3-5.6L1.8 17a2.5 2.5 0 0 1 3.7-3.4z"/></svg>
+  </div>
+  <div id="target" class="plate" role="status" hidden>
+    <b id="meterName"></b>
+    <p id="meterInfo"></p>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="14" rx="2"/><path d="m15 10 7-4v12l-7-4"/></svg><span id="action"></span></span>
+  </div>
+  <footer>
+    <div id="guide" class="plate"><i></i><span></span></div>
+    <div class="plate keys"><kbd>W A S D</kbd> 移动 <span id="look">鼠标环顾</span><kbd>Esc</kbd> 释放鼠标</div>
+  </footer>
+  <button class="primary" id="resume" hidden>继续参观 →</button>
+</section>
+<dialog id="panel" aria-labelledby="title">
+  <div class="panelHead">
+    <div><div id="location" class="eyebrow"></div><h2 id="title"></h2></div>
+    <button id="close" aria-label="关闭面板">×</button>
+  </div>
+  <div class="panelNav">
+    <nav id="tabs" aria-label="设备媒体"></nav>
+    <button id="operate" aria-expanded="false" aria-controls="controlDesk" hidden>远程操作</button>
+  </div>
+  <div id="benchHost" hidden>
+    <section id="controlDesk" slot="console" aria-label="DF6373 远程操作" hidden>
+      <div id="controlStatus" role="status">
+        <span id="controlNotice"></span>
+        <button id="controlRetry" hidden>重新连接</button>
+      </div>
+    </section>
+  </div>
+  <template id="benchTemplate"></template>
+  <div class="panelBody">
+    <div id="media"></div>
+    <aside id="details" hidden>
+      <section id="sample">
+        <h3>三相标准源输出<span id="sourceStatus" role="status"></span></h3>
+        <div id="sourceDetails">
+          <div class="sourceMeta"><span id="sampleTime"></span><span id="sourceTotal"></span></div>
+          <table aria-label="三相标准源实际输出">
+            <thead><tr><th>相别</th><th>电压 (V)</th><th>电流 (A)</th><th>有功 (W)</th><th>无功 (var)</th></tr></thead>
+            <tbody id="sourceReadings"></tbody>
+          </table>
+        </div>
+        <h3><span id="labModel"></span><span id="labStatus" role="status"></span></h3>
+        <p id="labMessage"></p>
+        <div id="labResults" hidden>
+          <div class="recordLine">
+            <span id="recordType"></span>
+            <button type="button" id="showMeter" aria-controls="meterTable" aria-expanded="false">查看三相</button>
+            <select id="recordTime" aria-label="选择采样时间（北京时间）"></select>
+          </div>
+          <table id="meterTable" aria-label="现场校验仪三相读数" hidden>
+            <thead><tr><th>相别</th><th>电压 (V)</th><th>电流 (A)</th><th>有功功率 (W)</th></tr></thead>
+            <tbody id="readings"></tbody>
+          </table>
+          <div class="metrics">
+            <div>频率<strong><span id="frequency"></span> Hz</strong></div>
+            <div>主表误差<strong><span id="meterError"></span> %</strong></div>
+          </div>
+        </div>
+      </section>
+      <section id="parameters">
+        <h3>PEC-H3A 产品参数</h3>
+        <dl id="specs"></dl>
+      </section>
+    </aside>
+  </div>
+  <div class="panelFoot"><div id="caption"></div><button class="primary" id="continue">继续参观 <span>→</span></button></div>
+</dialog>
+<script type="module">
+ import('./app.js').then(m=>m.start()).catch(e=>{
+   document.getElementById('error').textContent='展厅加载失败，请检查本地服务和浏览器的 WebGL 支持。'+e.message
+   document.getElementById('progress').textContent='重新加载'
+   const b=document.getElementById('enter')
+   b.disabled=false
+   b.onclick=()=>location.reload()
+ })
+</script>
+</body></html>

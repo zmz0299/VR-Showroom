@@ -1,0 +1,22 @@
+{
+  "private": true,
+  "scripts": {
+    "walk": "node scripts/build-walk.mjs && node scripts/serve-walk.mjs",
+    "build": "node scripts/build-walk.mjs",
+    "build:lan": "node scripts/build-walk.mjs --lan",
+    "test:lan": "node scripts/test-lan.mjs",
+    "preview": "node scripts/serve-walk.mjs",
+    "test:walk": "node scripts/test-walk.mjs",
+    "test:control": "node scripts/test-control.mjs",
+    "start": "node server.mjs",
+    "tour": "node server.mjs reports --tour",
+    "room": "node server.mjs reports --room",
+    "test": "node scripts/browser-test.mjs",
+    "test:room": "node scripts/test-room.mjs"
+  },
+  "dependencies": {
+    "@mkkellogg/gaussian-splats-3d": "0.4.7",
+    "playwright-core": "1.56.1",
+    "three": "0.180.0"
+  }
+}

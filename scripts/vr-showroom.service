@@ -1,0 +1,14 @@
+[Unit]
+Description=KHPEC 3D showroom (LAN)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/vr-showroom-lan
+ExecStart=/usr/bin/python3 -B %h/vr-showroom-lan/lan-server.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target
